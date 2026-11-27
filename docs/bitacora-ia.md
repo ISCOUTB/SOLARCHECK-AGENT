@@ -41,6 +41,16 @@ Registro de aportes de IA, decisiones técnicas, resultados y límites conocidos
 - **Decisión y supervisión humana:** el resultado no cumple todos los criterios del Hito 1; el modelo permanece experimental y no sustituye al predeterminado.
 - **Límites:** la prueba ya se había consultado en una comparación previa; no hay confirmaciones reales de técnicos ni validación independiente de campo. No se usó la prueba para ajustar el umbral.
 
+## Entrada 05 - Preparación de la entrega final
+
+**Fecha:** 2026-11-27.
+**Objetivo:** organizar los resultados del proyecto en un informe académico y comprobar que la entrega distingue entre rendimiento interno y validación de campo.
+
+- **Aporte de IA:** ayudó a estructurar el informe en formato IEEE, reunir evidencia del repositorio y extraer diez errores reproducibles de la partición de prueba.
+- **Resultado:** se documentaron el problema, PEAS, datos, técnica, criterios fijados, métricas, errores, IA responsable, instrucciones del prototipo y referencias.
+- **Decisión y supervisión humana:** el usuario eligió IEEE y pidió dejar editables los campos de autor y afiliación, porque la plantilla adjunta era IET. Las hipótesis de causa para cada error se presentan como hipótesis por verificar, no como causas observadas.
+- **Límites:** no se realizaron entrevistas, inspecciones de los diez casos por técnicos ni validación de campo; el reporte declara estas limitaciones y no promueve el modelo experimental.
+
 ## Principios de registro
 
 - Las métricas se vinculan a su partición (entrenamiento, validación o prueba); no se presentan como comparables si el protocolo cambió.

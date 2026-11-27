@@ -5,6 +5,7 @@ SOLARCHECK-AGENT es un agente de percepción, decisión y recomendación para ap
 ## Seguimiento del proyecto
 
 - [Hito 2 - Avance](docs/hito-2-avance.md)
+- [Hito 3 - Informe final IEEE](docs/hito-3-informe-ieee.md)
 - [Bitácora IA](docs/bitacora-ia.md)
 
 ## Hito 1: propuesta
