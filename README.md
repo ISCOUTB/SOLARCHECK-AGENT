@@ -2,6 +2,11 @@
 
 SOLARCHECK-AGENT es un agente de percepción, decisión y recomendación para apoyar la inspección termográfica de plantas solares. A partir de una imagen infrarroja recortada de un módulo fotovoltaico, el agente identifica si presenta una anomalía, la clasifica y recomienda si requiere revisión humana.
 
+## Seguimiento del proyecto
+
+- [Hito 2 - Avance](docs/hito-2-avance.md)
+- [Bitácora IA](docs/bitacora-ia.md)
+
 ## Hito 1: propuesta
 
 ### Problema y usuario
