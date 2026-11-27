@@ -1,3 +1,4 @@
+import csv
 import json
 import tempfile
 import unittest
@@ -46,14 +47,30 @@ class BatchInferenceTests(unittest.TestCase):
 
             report = predict_directory(input_dir, model_path, output_path)
             persisted = json.loads(output_path.read_text(encoding="utf-8"))
+            csv_path = output_path.with_suffix(".csv")
+            with csv_path.open(encoding="utf-8-sig", newline="") as csv_file:
+                csv_rows = list(csv.DictReader(csv_file, delimiter=";"))
 
         self.assertEqual(report["images_processed"], 3)
         self.assertEqual(report["images_for_review"], 3)
+        self.assertEqual(report["routine_cases"], 0)
+        self.assertFalse(report["locations_available"])
+        self.assertEqual(report["csv_report"], "report.csv")
+        self.assertEqual(len(csv_rows), 3)
+        self.assertEqual(csv_rows[0]["Orden"], "1")
+        self.assertTrue(csv_rows[0]["ID predicción"])
+        self.assertEqual(csv_rows[0]["Versión modelo"], "model")
+        self.assertEqual(csv_rows[0]["Resultado de campo"], "Pendiente")
+        self.assertEqual(csv_rows[0]["Clase confirmada"], "")
+        self.assertEqual(csv_rows[0]["Prioridad de inspección"], "Prioritaria")
+        self.assertEqual(csv_rows[0]["Referencia provisional"], "a")
         self.assertEqual(
             [item["image"] for item in persisted["results"]],
             ["a.png", "b.jpg", "c.png"],
         )
         self.assertTrue(persisted["results"][0]["requires_review"])
+        self.assertTrue(persisted["results"][0]["prediction_id"])
+        self.assertEqual(persisted["model_version"], "model")
         self.assertEqual(persisted["results"][0]["predicted_class"], "Cell")
         self.assertEqual(
             persisted["results"][0]["input_image"]["original_width_px"],
@@ -105,6 +122,56 @@ class BatchInferenceTests(unittest.TestCase):
                     missing_path / "model.joblib",
                     missing_path / "report.json",
                 )
+
+    def test_attaches_grid_locations_to_json_and_om_csv(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            input_dir = root / "incoming"
+            input_dir.mkdir()
+            Image.new("L", (24, 40), color=32).save(input_dir / "module-1.jpg")
+            Image.new("L", (24, 40), color=64).save(input_dir / "module-2.jpg")
+            model_path = root / "model.joblib"
+            self.create_model(model_path)
+            locations_path = root / "locations.csv"
+            locations_path.write_text(
+                "imagen;fila;columna;bloque\n"
+                "module-1.jpg;A;4;Norte\n",
+                encoding="utf-8",
+            )
+            output_path = root / "report.json"
+
+            report = predict_directory(
+                input_dir,
+                model_path,
+                output_path,
+                locations_path=locations_path,
+            )
+            persisted = json.loads(output_path.read_text(encoding="utf-8"))
+            with output_path.with_suffix(".csv").open(
+                encoding="utf-8-sig",
+                newline="",
+            ) as csv_file:
+                csv_rows = list(csv.DictReader(csv_file, delimiter=";"))
+
+        self.assertTrue(report["locations_available"])
+        self.assertEqual(report["images_with_location"], 1)
+        self.assertEqual(report["images_without_location"], 1)
+        self.assertEqual(report["unmatched_location_records"], 0)
+        self.assertFalse(report["route_generated"])
+        located = next(
+            result for result in persisted["results"]
+            if result["image"] == "module-1.jpg"
+        )
+        self.assertEqual(
+            located["location"],
+            {"row": "A", "column": "4", "block": "Norte"},
+        )
+        csv_located = next(row for row in csv_rows if row["Imagen"] == "module-1.jpg")
+        self.assertEqual(
+            csv_located["Ubicación"],
+            "Bloque Norte / Fila A / Columna 4",
+        )
+        self.assertEqual(csv_located["Bloque"], "Norte")
 
 
 if __name__ == "__main__":

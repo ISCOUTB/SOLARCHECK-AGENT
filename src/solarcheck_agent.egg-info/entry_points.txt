@@ -1,3 +1,4 @@
 [console_scripts]
+solarcheck-feedback = solarcheck_agent.evaluation.field_feedback:main
 solarcheck-predict = solarcheck_agent.perception.batch:main
 solarcheck-train = solarcheck_agent.training.train:main

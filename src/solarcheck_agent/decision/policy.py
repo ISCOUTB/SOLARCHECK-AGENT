@@ -15,6 +15,7 @@ class ImageDecision:
     anomaly_detected: bool
     requires_review: bool
     priority: str
+    inspection_priority: str
     recommendation: str
 
 
@@ -62,6 +63,7 @@ def decide_class_probabilities(
         anomaly_detected=anomaly_detected,
         requires_review=anomaly_detected,
         priority="high" if anomaly_detected else "routine",
+        inspection_priority="Prioritaria" if anomaly_detected else "Rutinaria",
         recommendation=(
             "Enviar a revisión técnica prioritaria."
             if anomaly_detected

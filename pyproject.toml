@@ -12,11 +12,13 @@ dependencies = [
     "numpy>=1.26",
     "Pillow>=10",
     "scikit-learn>=1.5",
+    "torch>=2.15,<3",
 ]
 
 [project.scripts]
 solarcheck-train = "solarcheck_agent.training.train:main"
 solarcheck-predict = "solarcheck_agent.perception.batch:main"
+solarcheck-feedback = "solarcheck_agent.evaluation.field_feedback:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

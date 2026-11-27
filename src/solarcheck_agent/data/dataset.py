@@ -1,4 +1,6 @@
+import hashlib
 import json
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,9 +12,12 @@ from solarcheck_agent.perception.preprocessing import preprocess_image
 class LoadedDataset:
     features: np.ndarray
     labels: np.ndarray
+    groups: np.ndarray
     image_paths: tuple[str, ...]
     metadata_records: int
     missing_paths: tuple[str, ...]
+    exact_duplicate_groups: int
+    conflicting_duplicate_groups: int
 
 
 def load_dataset(data_dir: Path, allow_missing: bool = False) -> LoadedDataset:
@@ -62,15 +67,39 @@ def load_dataset(data_dir: Path, allow_missing: bool = False) -> LoadedDataset:
     features: list[np.ndarray] = []
     labels: list[str] = []
     image_paths: list[str] = []
+    groups: list[str] = []
     for image_filepath, anomaly_class, image_path in records:
         features.append(preprocess_image(image_path))
         labels.append(anomaly_class)
         image_paths.append(image_filepath)
+        groups.append(_image_sha256(image_path))
+
+    labels_array = np.asarray(labels)
+    duplicate_members: dict[str, list[int]] = defaultdict(list)
+    for index, group in enumerate(groups):
+        duplicate_members[group].append(index)
+    duplicate_groups = [
+        indices for indices in duplicate_members.values() if len(indices) > 1
+    ]
 
     return LoadedDataset(
         features=np.stack(features),
-        labels=np.asarray(labels),
+        labels=labels_array,
+        groups=np.asarray(groups),
         image_paths=tuple(image_paths),
         metadata_records=len(metadata),
         missing_paths=tuple(missing_paths),
+        exact_duplicate_groups=len(duplicate_groups),
+        conflicting_duplicate_groups=sum(
+            len({labels_array[index] for index in indices}) > 1
+            for indices in duplicate_groups
+        ),
     )
+
+
+def _image_sha256(image_path: Path) -> str:
+    digest = hashlib.sha256()
+    with image_path.open("rb") as image_file:
+        for chunk in iter(lambda: image_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()

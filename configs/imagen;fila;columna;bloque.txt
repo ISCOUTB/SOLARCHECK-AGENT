@@ -1,0 +1,3 @@
+imagen;fila;columna;bloque
+prueba1/101.jpg;A;1;Norte
+prueba1/115.jpg;A;2;Nortepython -m solarcheck_agent.perception.batch --input-dir data\incoming --locations configs\module_locations.csv --output outputs\reports\cola_om.json

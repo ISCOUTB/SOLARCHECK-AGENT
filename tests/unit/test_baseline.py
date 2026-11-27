@@ -45,6 +45,27 @@ class SplitIndicesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "al menos 5 imágenes"):
             split_indices(labels)
 
+    def test_grouped_split_keeps_exact_duplicates_in_one_partition(self):
+        labels = np.array(["Cell"] * 100 + ["No-Anomaly"] * 100)
+        groups = np.array([f"image-{index}" for index in range(len(labels))])
+        groups[1] = groups[0]
+        groups[101] = groups[0]
+
+        splits = split_indices(labels, random_state=17, groups=groups)
+
+        self.assertEqual(set(np.concatenate(splits)), set(range(len(labels))))
+        for split in splits:
+            self.assertEqual(set(labels[split]), {"Cell", "No-Anomaly"})
+        group_partitions = [set(groups[split]) for split in splits]
+        self.assertFalse(group_partitions[0] & group_partitions[1])
+        self.assertFalse(group_partitions[0] & group_partitions[2])
+        self.assertFalse(group_partitions[1] & group_partitions[2])
+
+    def test_grouped_split_rejects_mismatched_group_count(self):
+        labels = np.array(["Cell"] * 10 + ["No-Anomaly"] * 10)
+        with self.assertRaisesRegex(ValueError, "identificador por imagen"):
+            split_indices(labels, groups=np.array(["same-group"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -40,6 +40,9 @@ class LoadDatasetTests(unittest.TestCase):
         loaded = load_dataset(self.dataset_dir, allow_missing=True)
         self.assertEqual(loaded.features.shape, (1, 960))
         self.assertEqual(loaded.labels.tolist(), ["No-Anomaly"])
+        self.assertEqual(loaded.groups.shape, (1,))
+        self.assertEqual(loaded.exact_duplicate_groups, 0)
+        self.assertEqual(loaded.conflicting_duplicate_groups, 0)
         self.assertEqual(loaded.metadata_records, 2)
         self.assertEqual(loaded.missing_paths, ("images/2.jpg",))
 
@@ -58,6 +61,16 @@ class LoadDatasetTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "sale del directorio"):
             load_dataset(self.dataset_dir, allow_missing=True)
+
+    def test_counts_exact_duplicates_and_conflicting_labels(self):
+        image_bytes = (self.dataset_dir / "images" / "1.jpg").read_bytes()
+        (self.dataset_dir / "images" / "2.jpg").write_bytes(image_bytes)
+
+        loaded = load_dataset(self.dataset_dir)
+
+        self.assertEqual(loaded.exact_duplicate_groups, 1)
+        self.assertEqual(loaded.conflicting_duplicate_groups, 1)
+        self.assertEqual(loaded.groups[0], loaded.groups[1])
 
     def test_preprocessing_rejects_wrong_image_dimensions(self):
         image_path = self.dataset_dir / "wrong-size.jpg"

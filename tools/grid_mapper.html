@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ubicador de módulos SOLARCHECK</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #17212b;
+      background: #f3f6f8;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    header {
+      padding: 1.5rem clamp(1rem, 4vw, 3rem);
+      color: #fff;
+      background: #123b33;
+    }
+
+    header h1 { margin: 0 0 .4rem; font-size: 1.45rem; }
+    header p { max-width: 70rem; margin: 0; color: #d7e9e2; line-height: 1.5; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 4vw, 3rem) 2rem;
+      align-items: start;
+    }
+
+    section {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid #d5dee4;
+      border-radius: .65rem;
+      background: #fff;
+      box-shadow: 0 2px 8px #1732470b;
+    }
+
+    h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
+    h3 { margin: 1.2rem 0 .45rem; font-size: .95rem; }
+    p, label, .help { line-height: 1.45; }
+    label { display: block; margin: .65rem 0 .25rem; font-weight: 600; }
+    .help { margin: .25rem 0 .75rem; color: #52616d; font-size: .88rem; }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      min-height: 2.4rem;
+      padding: .45rem .55rem;
+      border: 1px solid #9eacb6;
+      border-radius: .35rem;
+      background: #fff;
+      color: inherit;
+    }
+
+    input[type="file"] { display: block; max-width: 100%; margin: .55rem 0; }
+
+    button {
+      min-height: 2.35rem;
+      padding: .45rem .75rem;
+      border: 1px solid #176a56;
+      border-radius: .35rem;
+      background: #176a56;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #105341; }
+    button:focus-visible, input:focus-visible, select:focus-visible, .grid-cell:focus-visible {
+      outline: 3px solid #e6a700;
+      outline-offset: 2px;
+    }
+
+    button.secondary {
+      border-color: #687985;
+      background: #fff;
+      color: #263842;
+    }
+
+    button.secondary:hover { background: #edf2f4; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+
+    .file-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .dimensions { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+    .origins { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+
+    .notice {
+      margin: .75rem 0;
+      padding: .65rem .75rem;
+      border-left: 4px solid #d99a00;
+      border-radius: .25rem;
+      background: #fff8df;
+      line-height: 1.45;
+    }
+
+    #status { min-height: 1.5rem; margin: .6rem 0; color: #344955; }
+    #status.error { color: #a32121; font-weight: 600; }
+    #summary { margin: .65rem 0; font-weight: 600; }
+
+    #image-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+      gap: .5rem;
+      max-height: 32rem;
+      overflow: auto;
+      padding: .15rem;
+    }
+
+    .image-card {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: .65rem;
+      align-items: center;
+      padding: .45rem;
+      border: 1px solid #cad4da;
+      border-radius: .4rem;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .image-card:hover { border-color: #176a56; }
+    .image-card.selected { border: 2px solid #176a56; background: #eaf5f0; }
+    .image-card.assigned { border-left: 5px solid #4076a3; }
+    .image-card img { width: 4.5rem; height: 3.2rem; object-fit: contain; background: #18212a; }
+    .image-name { overflow-wrap: anywhere; font-size: .88rem; }
+    .image-state { display: block; margin-top: .2rem; color: #52616d; font-size: .78rem; }
+
+    #grid-scroll {
+      max-height: 75vh;
+      overflow: auto;
+      padding: .25rem;
+      border: 1px solid #dce4e8;
+      border-radius: .4rem;
+      background-color: #f8fafb;
+    }
+
+    #grid {
+      display: grid;
+      gap: .35rem;
+      min-width: max-content;
+    }
+
+    .grid-cell {
+      display: grid;
+      grid-template-rows: auto minmax(3.2rem, 1fr);
+      align-content: start;
+      width: 8.5rem;
+      min-height: 6.7rem;
+      padding: .35rem;
+      border: 1px dashed #82939d;
+      border-radius: .35rem;
+      background: #fff;
+      color: #17212b;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .grid-cell:hover, .grid-cell.drag-target { border-color: #176a56; background: #eaf5f0; }
+    .cell-coordinate { color: #445762; font-size: .77rem; font-weight: 700; }
+    .cell-image { display: flex; gap: .35rem; align-items: center; min-width: 0; margin-top: .25rem; }
+    .cell-image img { width: 2.8rem; height: 2.8rem; object-fit: contain; background: #18212a; }
+    .cell-image span { overflow-wrap: anywhere; font-size: .72rem; }
+    .empty-cell { align-self: center; color: #6b7b84; font-size: .78rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 650px) {
+      #image-list { max-height: 24rem; }
+      #grid-scroll { max-height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Asignar imágenes a la cuadrícula de la planta</h1>
+    <p>Asistente manual para relacionar cada recorte de módulo con su fila y columna. Las imágenes se procesan localmente en este navegador; no se suben a ningún servidor.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="setup-title">
+      <h2 id="setup-title">1. Definir la cuadrícula del plano</h2>
+      <p class="help">Indica las dimensiones y la orientación que aparecen en el plano físico. Después genera la cuadrícula y coloca las imágenes en sus celdas.</p>
+
+      <div class="dimensions">
+        <div>
+          <label for="row-count">Número de filas</label>
+          <input id="row-count" type="number" min="1" max="200" step="1" placeholder="Ej. 12">
+        </div>
+        <div>
+          <label for="column-count">Número de columnas</label>
+          <input id="column-count" type="number" min="1" max="200" step="1" placeholder="Ej. 24">
+        </div>
+      </div>
+
+      <div class="origins">
+        <div>
+          <label for="row-origin">La fila 1 está en</label>
+          <select id="row-origin">
+            <option value="top">Arriba</option>
+            <option value="bottom">Abajo</option>
+          </select>
+        </div>
+        <div>
+          <label for="column-origin">La columna 1 está a la</label>
+          <select id="column-origin">
+            <option value="left">Izquierda</option>
+            <option value="right">Derecha</option>
+          </select>
+        </div>
+      </div>
+      <p class="help">Alinea estos orígenes con el plano de la planta antes de generar la cuadrícula.</p>
+
+      <label for="block-name">Nombre del bloque (opcional)</label>
+      <input id="block-name" type="text" maxlength="80" placeholder="Ej. Norte">
+      <p class="help">Una descarga corresponde a un solo bloque. Para varios bloques, genera un CSV por bloque.</p>
+
+      <button id="build-grid" type="button">Generar cuadrícula</button>
+    </section>
+
+    <section aria-labelledby="grid-title">
+      <h2 id="grid-title">2. Colocar cada imagen en su celda</h2>
+      <p class="help">La ruta/identificador de cada imagen debe coincidir con el reporte de inferencia. Las celdas vacías no se exportan.</p>
+      <div class="notice">Las imágenes recortadas no revelan automáticamente dónde estaba el panel. Usa el plano físico para decidir en qué celda va cada miniatura.</div>
+      <div id="grid-scroll">
+        <div id="grid" aria-label="Cuadrícula de la planta"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="images-title">
+      <h2 id="images-title">3. Cargar fotos y asignarlas</h2>
+      <p class="help">Selecciona JPG, JPEG o PNG de módulos individuales. Si tus fotos están en <code>data\incoming\prueba1</code>, selecciona esa carpeta y ejecuta la inferencia sobre <code>data\incoming</code>; así coincidirán rutas como <code>prueba1/101.jpg</code>. Si las fotos están directamente en <code>data\incoming</code>, selecciónalas como archivos individuales.</p>
+      <div class="file-actions">
+        <label class="sr-only" for="image-files">Seleccionar archivos de imagen</label>
+        <input id="image-files" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+        <label class="sr-only" for="image-folder">Seleccionar carpeta de imágenes</label>
+        <input id="image-folder" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" webkitdirectory multiple>
+      </div>
+      <p class="help">Selecciona una miniatura y luego una celda, o arrástrala hacia arriba hasta su celda en la cuadrícula. Las imágenes permanecen en el navegador; no se suben a ningún servicio.</p>
+      <p id="status" role="status" aria-live="polite">Carga imágenes para comenzar.</p>
+      <p id="summary">Sin imágenes asignadas.</p>
+      <div id="image-list" aria-label="Imágenes disponibles"></div>
+      <button id="download" type="button" disabled>Descargar CSV de ubicaciones</button>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const supportedExtensions = new Set([".jpg", ".jpeg", ".png"]);
+    const filesInput = document.getElementById("image-files");
+    const folderInput = document.getElementById("image-folder");
+    const rowCountInput = document.getElementById("row-count");
+    const columnCountInput = document.getElementById("column-count");
+    const rowOriginInput = document.getElementById("row-origin");
+    const columnOriginInput = document.getElementById("column-origin");
+    const blockInput = document.getElementById("block-name");
+    const gridElement = document.getElementById("grid");
+    const imageListElement = document.getElementById("image-list");
+    const statusElement = document.getElementById("status");
+    const summaryElement = document.getElementById("summary");
+    const downloadButton = document.getElementById("download");
+
+    let images = [];
+    let assignments = new Map();
+    let selectedImage = null;
+    let objectUrls = [];
+    let gridDimensions = null;
+    let orientation = { row: "top", column: "left" };
+
+    function setStatus(message, isError = false) {
+      statusElement.textContent = message;
+      statusElement.classList.toggle("error", isError);
+    }
+
+    function cleanupObjectUrls() {
+      for (const url of objectUrls) URL.revokeObjectURL(url);
+      objectUrls = [];
+    }
+
+    function imagePath(file) {
+      return (file.webkitRelativePath || file.name).replaceAll("\\", "/");
+    }
+
+    function loadImages(fileList) {
+      cleanupObjectUrls();
+      assignments.clear();
+      selectedImage = null;
+      const candidates = Array.from(fileList).filter((file) => {
+        const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+        return supportedExtensions.has(extension);
+      });
+
+      const paths = candidates.map(imagePath);
+      if (new Set(paths).size !== paths.length) {
+        images = [];
+        renderAll();
+        setStatus("Hay nombres/rutas de imagen duplicados. Selecciona una sola carpeta de origen.", true);
+        return;
+      }
+
+      images = candidates.map((file) => {
+        const url = URL.createObjectURL(file);
+        objectUrls.push(url);
+        return { file, path: imagePath(file), url };
+      }).sort((left, right) => left.path.localeCompare(right.path, "es"));
+
+      renderAll();
+      setStatus(images.length
+        ? `Se cargaron ${images.length} imágenes. Define el tamaño de la cuadrícula.`
+        : "No se encontraron archivos JPG, JPEG o PNG en la selección.",
+      images.length === 0);
+    }
+
+    function coordinateFor(visualIndex, count, origin) {
+      return origin === "bottom" || origin === "right"
+        ? count - visualIndex
+        : visualIndex + 1;
+    }
+
+    function buildGrid() {
+      const rows = Number(rowCountInput.value);
+      const columns = Number(columnCountInput.value);
+      if (!Number.isInteger(rows) || !Number.isInteger(columns)
+          || rows < 1 || columns < 1 || rows > 200 || columns > 200
+          || rows * columns > 10000) {
+        setStatus("Indica filas y columnas válidas; el total no puede superar 10.000 celdas.", true);
+        return;
+      }
+      if (assignments.size && !window.confirm("Al cambiar la cuadrícula se borrarán las asignaciones actuales. ¿Continuar?")) {
+        return;
+      }
+
+      assignments.clear();
+      selectedImage = null;
+      gridDimensions = { rows, columns };
+      gridElement.style.gridTemplateColumns = `repeat(${columns}, 8.5rem)`;
+      renderAll();
+      setStatus(`Cuadrícula de ${rows} filas por ${columns} columnas lista. Coloca las imágenes según el plano.`);
+    }
+
+    function assignImage(path, row, column) {
+      if (!images.some((image) => image.path === path)) return;
+      for (const [assignedPath, cell] of assignments) {
+        if (cell.row === row && cell.column === column && assignedPath !== path) {
+          assignments.delete(assignedPath);
+        }
+      }
+      assignments.set(path, { row, column });
+      selectedImage = null;
+      renderAll();
+      setStatus(`Asignación guardada: ${path} → fila ${row}, columna ${column}.`);
+    }
+
+    function removeImage(path) {
+      assignments.delete(path);
+      renderAll();
+      setStatus(`Se quitó la asignación de ${path}.`);
+    }
+
+    function renderImages() {
+      imageListElement.replaceChildren();
+      for (const image of images) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "image-card";
+        card.classList.toggle("selected", selectedImage === image.path);
+        card.classList.toggle("assigned", assignments.has(image.path));
+        card.draggable = true;
+        card.setAttribute("aria-label", `${image.path}${assignments.has(image.path) ? ", asignada" : ", sin asignar"}`);
+
+        const thumbnail = document.createElement("img");
+        thumbnail.src = image.url;
+        thumbnail.alt = "";
+        const details = document.createElement("span");
+        details.className = "image-name";
+        details.textContent = image.path;
+        const state = document.createElement("span");
+        state.className = "image-state";
+        const cell = assignments.get(image.path);
+        state.textContent = cell
+          ? `Asignada: fila ${cell.row}, columna ${cell.column}`
+          : "Pendiente de ubicar";
+        details.append(state);
+        card.append(thumbnail, details);
+
+        card.addEventListener("click", () => {
+          selectedImage = selectedImage === image.path ? null : image.path;
+          renderAll();
+        });
+        card.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData("text/plain", image.path);
+          event.dataTransfer.effectAllowed = "move";
+          selectedImage = image.path;
+        });
+        imageListElement.append(card);
+      }
+    }
+
+    function renderGrid() {
+      gridElement.replaceChildren();
+      if (!gridDimensions) return;
+      const byCell = new Map();
+      for (const [path, cell] of assignments) {
+        byCell.set(`${cell.row},${cell.column}`, path);
+      }
+
+      for (let visualRow = 0; visualRow < gridDimensions.rows; visualRow += 1) {
+        for (let visualColumn = 0; visualColumn < gridDimensions.columns; visualColumn += 1) {
+          const row = coordinateFor(visualRow, gridDimensions.rows, rowOriginInput.value);
+          const column = coordinateFor(visualColumn, gridDimensions.columns, columnOriginInput.value);
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "grid-cell";
+          cell.dataset.row = String(row);
+          cell.dataset.column = String(column);
+
+          const coordinate = document.createElement("span");
+          coordinate.className = "cell-coordinate";
+          coordinate.textContent = `Fila ${row} · Columna ${column}`;
+          cell.append(coordinate);
+
+          const assignedPath = byCell.get(`${row},${column}`);
+          if (assignedPath) {
+            const image = images.find((item) => item.path === assignedPath);
+            const content = document.createElement("span");
+            content.className = "cell-image";
+            if (image) {
+              const thumbnail = document.createElement("img");
+              thumbnail.src = image.url;
+              thumbnail.alt = "";
+              content.append(thumbnail);
+            }
+            const filename = document.createElement("span");
+            filename.textContent = assignedPath;
+            content.append(filename);
+            cell.append(content);
+            cell.setAttribute("aria-label", `Fila ${row}, columna ${column}, imagen ${assignedPath}. Haz clic sin imagen seleccionada para quitarla.`);
+          } else {
+            const empty = document.createElement("span");
+            empty.className = "empty-cell";
+            empty.textContent = selectedImage ? "Haz clic o suelta aquí" : "Vacía";
+            cell.append(empty);
+            cell.setAttribute("aria-label", `Fila ${row}, columna ${column}, vacía.`);
+          }
+
+          cell.addEventListener("click", () => {
+            const currentPath = byCell.get(`${row},${column}`);
+            if (selectedImage) {
+              assignImage(selectedImage, row, column);
+            } else if (currentPath) {
+              removeImage(currentPath);
+            }
+          });
+          cell.addEventListener("dragover", (event) => {
+            event.preventDefault();
+            cell.classList.add("drag-target");
+          });
+          cell.addEventListener("dragleave", () => cell.classList.remove("drag-target"));
+          cell.addEventListener("drop", (event) => {
+            event.preventDefault();
+            cell.classList.remove("drag-target");
+            const path = event.dataTransfer.getData("text/plain");
+            if (path) assignImage(path, row, column);
+          });
+          gridElement.append(cell);
+        }
+      }
+    }
+
+    function csvValue(value) {
+      const text = String(value ?? "");
+      return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    }
+
+    function renderAll() {
+      renderImages();
+      renderGrid();
+      summaryElement.textContent = `${images.length} imágenes cargadas · ${assignments.size} ubicadas · ${images.length - assignments.size} pendientes`;
+      downloadButton.disabled = assignments.size === 0;
+    }
+
+    function updateOrientation() {
+      if (assignments.size && !window.confirm("Cambiar el origen borrará las asignaciones actuales para evitar ubicaciones incorrectas. ¿Continuar?")) {
+        rowOriginInput.value = orientation.row;
+        columnOriginInput.value = orientation.column;
+        return;
+      }
+      if (assignments.size) assignments.clear();
+      orientation = {
+        row: rowOriginInput.value,
+        column: columnOriginInput.value,
+      };
+      renderAll();
+    }
+
+    function downloadCsv() {
+      if (assignments.size === 0) {
+        setStatus("Coloca al menos una imagen en la cuadrícula antes de descargar.", true);
+        return;
+      }
+      const block = blockInput.value.trim();
+      const lines = [["imagen", "fila", "columna", "bloque"]];
+      for (const image of images) {
+        const cell = assignments.get(image.path);
+        if (cell) lines.push([image.path, cell.row, cell.column, block]);
+      }
+      const csv = `\uFEFF${lines.map((line) => line.map(csvValue).join(";")).join("\r\n")}\r\n`;
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "module_locations.csv";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus(`CSV descargado con ${assignments.size} ubicaciones. Reemplaza configs\\module_locations.csv por este archivo.`);
+    }
+
+    filesInput.addEventListener("change", () => loadImages(filesInput.files));
+    folderInput.addEventListener("change", () => loadImages(folderInput.files));
+    document.getElementById("build-grid").addEventListener("click", buildGrid);
+    downloadButton.addEventListener("click", downloadCsv);
+    rowOriginInput.addEventListener("change", updateOrientation);
+    columnOriginInput.addEventListener("change", updateOrientation);
+
+    window.addEventListener("beforeunload", cleanupObjectUrls);
+  </script>
+</body>
+</html>
